@@ -9,3 +9,8 @@ toolbarMode = "minimal"
 [runner]
 # Kodu her çalıştırmada 'sihirli komut' taraması yapılmasın (sayfa daha hızlı yenilenir)
 magicEnabled = false
+
+[server]
+# Telefonda ekran kilitlenince ya da başka uygulamaya geçince bağlantı kopuyor. Varsayılan 2 dakikada sunucu
+# oturumu siliyor ve geri dönünce site baştan açılıyordu; oturum artık 30 dakika saklanıyor.
+disconnectedSessionTTL = 1800

@@ -20,6 +20,8 @@ RUN python on_egitim.py
 
 # Render, uygulamanın dinlemesi gereken portu PORT değişkeniyle verir
 ENV PORT=8501
+# Python'un bellek parçalanmasını azaltır: Render'ın ücretsiz planındaki 512 MB sınırı aşılıp sunucu yeniden başlamasın
+ENV MALLOC_ARENA_MAX=2
 EXPOSE 8501
 
 CMD streamlit run app.py --server.port=$PORT --server.address=0.0.0.0 --server.headless=true

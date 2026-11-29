@@ -439,6 +439,18 @@ border: 1px solid rgba(147,197,253,.6); background: linear-gradient(135deg, rgba
 .marka-tablo .marka-serit {{ min-width: 120px; }}
 .cipler, .st-key-marka_seridi {{ -webkit-mask: linear-gradient(90deg, #000 85%, transparent); mask: linear-gradient(90deg, #000 85%, transparent); }}
 }}
+/* Telefonda sayfa kendiliğinden yenilenmesin:
+   1) Aşağı çekip yenileme (pull-to-refresh) kapalı: sayfanın en üstündeyken yukarı kaydırınca site baştan açılıyordu.
+   2) Telefon ve tablette bulanık cam efekti yok: 15.000 px'e varan uzun sekmelerde (Hata Galerisi, Telefon Bul)
+      backdrop-filter telefonun ekran kartı belleğini dolduruyor, tarayıcı da sekmeyi kapatıp sayfayı baştan yüklüyordu.
+      Yerine neredeyse opak düz zemin var, görünüm aynı kalıyor. */
+html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {{ overscroll-behavior-y: none; }}
+@media (max-width: 900px), (hover: none) and (pointer: coarse) {{
+.block-container {{ backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  background: rgba(18, 18, 38, .9); box-shadow: 0 12px 30px rgba(0,0,0,.35); }}
+.stApp::before {{ filter: none; }}
+.logo {{ animation: none; }}
+}}
 </style>
 """, unsafe_allow_html=True)
 
