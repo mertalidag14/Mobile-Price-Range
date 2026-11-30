@@ -82,7 +82,7 @@ Projede iki veri seti kullanıyoruz. İlk analizi Kaggle'daki sentetik veri seti
 - **Veri ön işleme ve temizlik:** Veri setinde eksik (`Null` / `NaN`) değer ve tekrar eden satır var mı kontrol ediyoruz. Mantıksal olarak imkânsız değerlere bakıyoruz: v1'de ekran yüksekliğinin ya da genişliğinin 0 olması, v2'de ekran çözünürlüğünün genişlik ve yüksekliğinin ters girilmesi gibi. Aykırı değerleri (outlier) kutu grafikleri (boxplot) ve IQR yöntemiyle inceliyor, hangilerinin gerçek telefon, hangilerinin hata olduğuna karar veriyoruz.
 - **Keşifçi veri analizi (EDA):** Fiyat segmentlerinin dağılımına, her özelliğin temel istatistiklerine (en küçük, en büyük, ortalama, ortanca) ve özellikler arasındaki korelasyona ısı haritasıyla bakıyoruz. Böylece hangi özelliklerin fiyatla ilişkili olduğunu daha model kurmadan görüyoruz.
 - **Özellik ölçeklendirme:** KNN mesafe hesapladığı için özelliklerin birimleri sonucu etkiliyor. Bu yüzden KNN'i ölçeklendirmesiz, `StandardScaler` ile ve `MinMaxScaler` ile ayrı ayrı deneyip karşılaştırıyoruz.
-- **Model eğitimi ve ayarlama:** Veriyi segment oranlarını koruyarak (stratified) %80 eğitim, %20 test olarak bölüyoruz. KNN ve Random Forest'ı 5-fold cross-validation ile eğitiyor, `GridSearchCV` ile en iyi parametreleri arıyoruz.
+- **Model eğitimi ve ayarlama:** Veriyi segment oranlarını koruyarak (stratified) %80 eğitim, %20 test olarak bölüyoruz. KNN ve Random Forest'ı 5-fold cross-validation ile eğitiyor, `GridSearchCV` ile en iyi parametreleri arıyoruz. Sitedeki Random Forest, KNN ve XGBoost için de `RandomizedSearchCV` ile çok daha geniş bir parametre aralığını tarıyoruz.
 - **Ek model karşılaştırması:** Gradient Boosting tabanlı `XGBoost` ve `LightGBM` modellerini de aynı veriyle deneyip ana modellerle karşılaştırıyoruz.
 - **Kapsamlı değerlendirme:** `Accuracy`, `Precision`, `Recall`, `F1-Score` ve `Confusion Matrix` hesaplıyoruz. Öğrenme eğrisine ve eğitim/test skoru farkına bakarak modelin ezberleyip ezberlemediğini (overfitting) kontrol ediyoruz. Yanlış tahmin edilen telefonları tek tek inceleyerek hata analizi yapıyoruz.
 - **Özellik önemi analizi:** Random Forest'ın `Feature Importance` skorlarıyla en önemli özellikleri buluyoruz. Sonra sadece en önemli 5 özellikle yeni bir model kurup, tüm özelliklerle kurulan modelle karşılaştırıyoruz.
@@ -127,7 +127,7 @@ Projede iki veri seti kullanıyoruz. İlk analizi Kaggle'daki sentetik veri seti
 ### 📚 Veri bilimi kütüphaneleri
 - **Pandas & NumPy:** CSV dosyalarını okumak, eksik verileri doldurmak, filtrelemek, gruplamak ve sayısal hesaplar yapmak için.
 - **Matplotlib & Seaborn:** Histogram, kutu grafikleri (boxplot), korelasyon ısı haritası (heatmap), confusion matrix, öğrenme eğrisi ve özellik önemi grafiklerini çizmek için.
-- **Scikit-learn:** KNN, Random Forest, `GridSearchCV`, `Pipeline`, ölçekleyiciler, cross-validation ve tüm değerlendirme metrikleri için.
+- **Scikit-learn:** KNN, Random Forest, `GridSearchCV`, `RandomizedSearchCV`, `Pipeline`, ölçekleyiciler, cross-validation ve tüm değerlendirme metrikleri için.
 - **XGBoost & LightGBM:** Karşılaştırma için kullandığımız Gradient Boosting modelleri.
 - **fpdf2:** Sitede tahmin, karşılaştırma ve bütçe sonuçlarını PDF rapor olarak hazırlamak için (Türkçe karakterler için DejaVu fontuyla).
 - **Joblib:** Eğitilen en iyi modeli `.pkl` dosyası olarak kaydedip gerektiğinde tekrar yüklemek için.
@@ -136,11 +136,11 @@ Projede iki veri seti kullanıyoruz. İlk analizi Kaggle'daki sentetik veri seti
 - **KNN (K-Nearest Neighbors):**
   - **Nasıl çalışıyor:** Yeni bir telefon geldiğinde, özellikleri ona en çok benzeyen $K$ telefona bakıyor. Bu komşuların çoğu hangi fiyat segmentindeyse yeni telefonu da oraya koyuyor. Benzerliği Öklid mesafesiyle ölçüyor.
   - **Veri hazırlığı:** mAh, GHz ve GB gibi farklı birimlerdeki özellikler mesafe hesabını bozmasın diye verileri `StandardScaler` / `MinMaxScaler` ile aynı ölçeğe getiriyoruz. Ölçekleyiciyi sadece eğitim verisine `fit` ediyoruz ki test verisinden modele bilgi sızmasın (data leakage).
-  - **Parametre arama:** 1 ile 29 arasındaki tek $K$ değerlerini 5-fold cross-validation ile (`GridSearchCV` + `Pipeline`) deneyip en iyi komşu sayısını seçiyoruz.
+  - **Parametre arama:** 1 ile 29 arasındaki tek $K$ değerlerini 5-fold cross-validation ile (`GridSearchCV` + `Pipeline`) deneyip en iyi komşu sayısını seçiyoruz. Sitedeki KNN'de ise `RandomizedSearchCV` ile komşu sayısını (1–40), komşuların oylarının uzaklığa göre ağırlıklandırılıp ağırlıklandırılmayacağını (`weights`) ve uzaklık ölçüsünü (Öklid / Manhattan) birlikte arıyoruz.
 - **Random Forest:**
   - **Nasıl çalışıyor:** Verinin farklı parçalarıyla çok sayıda karar ağacı eğitiyor. Her ağaç kendi tahminini yapıyor, son karar ağaçların oylamasıyla veriliyor (Bagging / Ensemble Learning). Tek bir ağaca göre çok daha kararlı sonuç veriyor.
   - **Veri hazırlığı:** Karar ağaçları "RAM 6 GB'tan büyük mü?" gibi eşik değerlerle çalıştığı için ölçeklendirmeye gerek yok, ham değerlerle eğitiyoruz.
-  - **Parametre arama:** `GridSearchCV` ile ağaç sayısı (`n_estimators`), ağaç derinliği (`max_depth`) ve bölünme için gereken en az örnek sayısı (`min_samples_split`) kombinasyonlarını deniyoruz.
+  - **Parametre arama:** `GridSearchCV` ile ağaç sayısı (`n_estimators`), ağaç derinliği (`max_depth`) ve bölünme için gereken en az örnek sayısı (`min_samples_split`) kombinasyonlarını deniyoruz. Sitedeki Random Forest'ta `RandomizedSearchCV` ile bunlara ek olarak yaprak büyüklüğünü, her bölmede bakılan özellik oranını (`max_features`), bölme ölçütünü (Gini / Entropy) ve sınıf ağırlığını da arıyoruz.
   - **Özellik önemi:** Her özelliğin ağaçlarda karışıklığı (Gini Impurity) ne kadar azalttığına bakarak hangi özelliklerin fiyatı en çok belirlediğini sıralıyoruz.
 - **XGBoost ve LightGBM (Gradient Boosting):**
   - **Nasıl çalışıyor:** Ağaçları tek tek ve sırayla kuruyor. Her yeni ağaç, önceki ağaçların hata yaptığı telefonlara daha çok odaklanarak hatayı azaltmaya çalışıyor.
@@ -281,6 +281,8 @@ Mobile-Price-Range/
 | :--- | :--- |
 | `app.py` | Sitenin Streamlit kodu |
 | `aciklama.py` | Tahmin başına SHAP (Shapley değerleri) hesabı |
+| `model_ayari.py` | Sitedeki Random Forest, KNN ve XGBoost'un en iyi ayarlarını `RandomizedSearchCV` ile bilgisayarda bir kez arayıp `en_iyi_ayarlar.json`'a kaydeder |
+| `en_iyi_ayarlar.json` | Bulunan en iyi ayarlar ve önce/sonra doğrulukları; site modelleri bu ayarlarla eğitiyor |
 | `on_egitim.py` | Docker imajı hazırlanırken modelleri bir kez eğitip `hazir_modeller/` klasörüne kaydeder (hızlı açılış) |
 | `logolar.py` | Marka logoları (Simple Icons, tek renk SVG) |
 | `gercek_telefonlar.csv` | Sitedeki modelin eğitildiği gerçek telefon verisi |
@@ -296,7 +298,7 @@ Mobile-Price-Range/
 | `test_veri.py` | Veri setinde 980 telefon olduğunu, modelin kullandığı sütunların bulunduğunu, fiyatların pozitif olduğunu, aynı telefonun iki kez olmadığını ve çeyreklere bölünce 4 segmentin dengeli çıktığını |
 | `test_aciklama.py` | SHAP hesabını: lineer bir modelde katkıların tam olarak ağırlık × fark çıkması, katkıların toplamının tahmindeki değişime eşit olması, etkisiz bir özelliğin katkısının 0, simetrik özelliklerin katkısının eşit olması |
 | `test_zaneduscv.py` | ZANEDUSCV'nin sınıflandırmada ve regresyonda öğrenebildiğini, olasılıkların toplamının 1 olduğunu, scikit-learn araçlarıyla (clone, cross_val_score) çalıştığını ve aynı tohumla aynı sonucu verdiğini |
-| `test_site.py` | Sitenin tarayıcı olmadan (Streamlit AppTest) hatasız açıldığını, bütün sekmelerin olduğunu, paylaşma linkiyle tahmin ve SHAP grafiğinin çıktığını, oyunda bir tur oynanabildiğini ve hata galerisinin dolu olduğunu |
+| `test_site.py` | Sitenin tarayıcı olmadan (Streamlit AppTest) hatasız açıldığını, bütün sekmelerin olduğunu, paylaşma linkiyle tahmin ve SHAP grafiğinin çıktığını, oyunda bir tur oynanabildiğini, hata galerisinin dolu olduğunu ve `en_iyi_ayarlar.json`'daki ayarlarla modellerin hatasız eğitilebildiğini |
 
 Bu testler depoya her kod yüklendiğinde **GitHub Actions** ile GitHub'ın sunucusunda kendiliğinden çalışıyor (`.github/workflows/testler.yml`). README'nin en üstündeki rozet yeşilse bütün testler geçmiş demek. Bilgisayarda çalıştırmak için:
 
@@ -568,10 +570,10 @@ Hataların neredeyse hepsi yan yana segmentler arasında. Model "Düşük" bir t
 - Sitenin hızlandırılması ve UptimeRobot ile sürekli açık tutulması
 - Sitede her tahmin için SHAP grafiği, "Hocayı Yen" oyunu ve Hata Galerisi
 - Hızlı açılış (önceden eğitilmiş modeller), telefonda düzgün görünüm, benzer 3 telefon, görsel paylaşma, Türkçe uyarılar ve CV ile model ayarı
-- 20 otomatik test ve GitHub Actions ile her yüklemede testlerin çalışması
+- Sitedeki Random Forest, KNN ve XGBoost'un `RandomizedSearchCV` ile ayarlanması (KNN testte %69'dan %75'e çıkıyor)
+- 21 otomatik test ve GitHub Actions ile her yüklemede testlerin çalışması
 
 ### 🔭 Sonraki adımlar
-- `RandomizedSearchCV` ile daha geniş bir parametre aralığını daha hızlı taramak.
 - Daha fazla ve daha güncel telefon verisi toplayarak modeli büyütmek (öğrenme eğrisi daha fazla veriyle başarının artacağını gösteriyor).
 - Marka bilgisini daha çok veriyle tekrar denemek (şu an CV'de kararlı bir katkısı yok).
 - Fiyatları Türkiye'deki gerçek satış fiyatlarıyla karşılaştırmak.
@@ -589,7 +591,7 @@ Gerçek telefon verisiyle eğittiğimiz modeli **TeknoTahmin** adında bir Strea
 - **🧭 Telefon Önerici:** Bütçe, kullanım amacı (oyun, fotoğraf, günlük, iş), pil önemi, ekran büyüklüğü, 5G ve marka tercihi soruluyor. Cevaplara göre 970 telefon arasından en uygun 3 telefon, puanları, neden önerildikleri ve donanımlarına göre fiyatlarının uygun olup olmadığıyla birlikte gösteriliyor. Öneriler, verilen cevaplarla birlikte PDF olarak da indirilebiliyor.
 - **🏷️ Markalar:** En az 10 telefonu olan 17 marka; telefon sayısı, ortalama fiyat, ortalama donanım puanı, 5G oranı, segment dağılımı ve "marka primi" (gerçek fiyatın, donanıma göre beklenen fiyata oranı) ile "fiyatını en çok hak eden marka" sıralaması.
 - **🎮 Hocayı Yen:** İnsan ile yapay zekânın yarıştığı bir oyun. Modelin eğitimde hiç görmediği test telefonlarından rastgele 10 tanesi geliyor. Telefonun markası ve 10 özelliği görünüyor ama adı ve fiyatı gizli. Önce sen segmentini tahmin ediyorsun, sonra doğru cevap, telefonun adı, fiyatı ve Random Forest'ın tahmini açılıyor. Skor her turda güncelleniyor, 10 turun sonunda kimin kazandığı çıkıyor. Sunumda hocamıza ve sınıfa oynatmak için yaptık. Bir de ilginç bir nokta var: model markayı bilmiyor ama insan biliyor, yani marka etkisini insan yakalayabiliyor.
-- **🕵️ Hata Galerisi:** Random Forest'ın test setinde yanlış segment verdiği telefonların hepsi (194 telefondan 49'u). Her hatanın nedeni yazıyor: fiyatı bir segment sınırına %8'den yakınsa **📏 Sınırda**, donanımına göre beklenen fiyattan (ZANEDUSCV regresyon) pahalıysa **🏷️ Marka etkisi**, ucuzsa **💎 Fırsat**. Üstte hataların kaçının komşu segmentte olduğu (%96) ve her türden kaç tane olduğu görünüyor, hata türüne göre süzülebiliyor. Telefonlar modelin en emin olduğu hâlde yanıldığından başlayarak sıralanıyor.
+- **🕵️ Hata Galerisi:** Random Forest'ın test setinde yanlış segment verdiği telefonların hepsi (194 telefondan 47'si). Her hatanın nedeni yazıyor: fiyatı bir segment sınırına %8'den yakınsa **📏 Sınırda**, donanımına göre beklenen fiyattan (ZANEDUSCV regresyon) pahalıysa **🏷️ Marka etkisi**, ucuzsa **💎 Fırsat**. Üstte hataların kaçının komşu segmentte olduğu (%94) ve her türden kaç tane olduğu görünüyor, hata türüne göre süzülebiliyor. Telefonlar modelin en emin olduğu hâlde yanıldığından başlayarak sıralanıyor.
 - **📊 Proje Hakkında:** Yöntem, ekip, model sonuçları ve modelin grafikleri (özellik önemi, karışıklık matrisi).
 
 ### ✨ Sitenin öne çıkan özellikleri
@@ -619,8 +621,8 @@ Gerçek telefon verisiyle eğittiğimiz modeli **TeknoTahmin** adında bir Strea
 - **Ortak karar (ensemble):** Model seçicideki 🤝 Ortak karar seçeneği, dört modelin olasılıklarının ortalamasını alıp karar veriyor.
 - **TL fiyat tahmini:** Tahmin kartında segmentin yanında "Donanımına göre tahmini fiyat" da çıkıyor (ZANEDUSCV regresyon modeli, ortalama ±%18 hata). Telefonun gerçek fiyatı biliniyorsa, donanımına göre pahalı mı, makul mü, ucuz mu olduğu da yazıyor.
 - **Paylaşma linki:** Bir telefon modeli seçip tahmin aldıktan sonra "🔗 Paylaş" ile bir link çıkıyor. Bu linki açan kişi aynı telefonu, aynı RAM/depolamayı ve aynı modelin tahminini görüyor.
-- **👥 Ekip kartları ve rakamlarla proje:** Proje Hakkında sayfasında ekip üyeleri baş harfli kartlarla, rolleri ve yaptıklarıyla gösteriliyor. Model beyninin altında da projenin rakamları (970 telefon, 45 marka, 7 model, test doğruluğu, 20 test, açılış süresi) kutular hâlinde duruyor.
-- **🧠 Model beyni:** Proje Hakkında sayfasında, modelin kullandığı 10 özellik ortadaki "Fiyat segmenti" düğümüne bağlı baloncuklar olarak çiziliyor. Her baloncuğun büyüklüğü ve çizginin kalınlığı, Random Forest'ın o özelliğe ne kadar dayandığını (özellik önemi) gösteriyor; en büyüğü işlemci (%18,8). Baloncuklar hafifçe nabız gibi atıyor, çizgilerde özelliklerden karara akan sinyaller var. SVG ve CSS animasyonuyla yapılıyor, iki temada da çalışıyor, "Animasyonları kapat" seçilince duruyor.
+- **👥 Ekip kartları ve rakamlarla proje:** Proje Hakkında sayfasında ekip üyeleri baş harfli kartlarla, rolleri ve yaptıklarıyla gösteriliyor. Model beyninin altında da projenin rakamları (970 telefon, 45 marka, 7 model, test doğruluğu, 21 test, açılış süresi) kutular hâlinde duruyor.
+- **🧠 Model beyni:** Proje Hakkında sayfasında, modelin kullandığı 10 özellik ortadaki "Fiyat segmenti" düğümüne bağlı baloncuklar olarak çiziliyor. Her baloncuğun büyüklüğü ve çizginin kalınlığı, Random Forest'ın o özelliğe ne kadar dayandığını (özellik önemi) gösteriyor; en büyüğü işlemci (%22,9). Baloncuklar hafifçe nabız gibi atıyor, çizgilerde özelliklerden karara akan sinyaller var. SVG ve CSS animasyonuyla yapılıyor, iki temada da çalışıyor, "Animasyonları kapat" seçilince duruyor.
 - **Canlı model grafikleri:** Proje Hakkında sekmesindeki özellik önemi ve karışıklık matrisi, sitedeki modelden anlık olarak hesaplanıyor.
 - **Telefona uyumlu tasarım:** Sayfa telefonda da düzgün görünüyor, tahmin çıkınca sayfa kendiliğinden sonuç kartına kayıyor. Telefonda kenar boşlukları azalıyor, büyük yazılar küçülüyor, hazır bütçe butonları tek satıra sığıyor. Ana sekmeler ve alt sekmeler telefonda yana kaymak yerine alt alta sığıyor, Markalar tablosu yana kaydırılabiliyor. Bütün sekmeleri iPhone 13 boyutunda tek tek kontrol ediyoruz.
 - **Açılış ekranı:** Render'ın ücretsiz planında site uyuduktan sonra ilk açılışta modeller yeniden eğitildiği için 1-2 dakika geçiyor. Bu sırada boş sayfa yerine animasyonlu bir "TeknoTahmin hazırlanıyor" ekranı çıkıyor.
@@ -629,9 +631,22 @@ Gerçek telefon verisiyle eğittiğimiz modeli **TeknoTahmin** adında bir Strea
 - **🎤 Sesli arama:** Fiyat Tahmini'nde "Sesli ara" butonuna basıp "Samsung A54 ne kadar?" gibi söyleyince telefon adı kendiliğinden yazılıyor ve tahmin çıkıyor. Tarayıcının konuşma tanıma özelliğini kullanıyor (Chrome ve Edge'de çalışıyor, mikrofon izni istiyor).
 - **📸 Ekran görüntüsünden tanıma:** Fiyat Tahmini'nde "Ekran görüntüsünden tanı" butonuyla telefonun "Ayarlar › Telefon hakkında" ekranının görüntüsü yükleniyor. Görüntüdeki yazı tarayıcıda Tesseract.js ile okunuyor, telefon modeli 970 telefonluk listeyle eşleştiriliyor, RAM ve depolama da bulunup tahmin kendiliğinden açılıyor. Görüntü sunucuya gönderilmiyor.
 - **TL fiyatlar:** Veri setindeki Hindistan Rupisi fiyatları TL'ye çevrilerek gösteriliyor.
-**Modeller:** Sitede 10 donanım özelliğiyle eğitilmiş dört model var. Varsayılan model Random Forest (test doğruluğu yaklaşık **%75**). Model seçiciden XGBoost (yaklaşık **%76**), KNN (k=5, yaklaşık **%69**) ya da Mert Ali Dağ'ın geliştirdiği ZANEDUSCV (yaklaşık **%74**) da seçilebiliyor.
+**Modeller:** Sitede 10 donanım özelliğiyle eğitilmiş dört model var. Varsayılan model Random Forest (test doğruluğu yaklaşık **%76**). Model seçiciden XGBoost (yaklaşık **%76**), KNN (k=12, yaklaşık **%75**) ya da Mert Ali Dağ'ın geliştirdiği ZANEDUSCV (yaklaşık **%74**) da seçilebiliyor.
 
-**🎯 Model ayarı (veri setini büyütmeden):** Sitedeki Random Forest ve XGBoost'un ayarlarını 5-fold cross-validation ile yeniden seçiyoruz. Random Forest için 12 farklı ayar (ağaç sayısı, derinlik, yaprak büyüklüğü, özellik oranı), XGBoost için 7 farklı ayar deniyoruz. Random Forest'ta 200 ağaç / derinlik 10 yerine 500 ağaç / derinlik 16 seçiyoruz: CV doğruluğu %76,3'ten %77,1'e, test doğruluğu %73,7'den %74,7'ye çıkıyor. XGBoost'ta daha sığ ağaç (derinlik 3) ve daha küçük öğrenme hızı (0,05) ile test doğruluğu %74,7'den %75,8'e çıkıyor. Kazanç 1 puan civarında; denemelerde Extra Trees modeli testte %78,4 verdi, ileride onu da model seçiciye ekleyebiliriz.
+**🎯 Model ayarı: RandomizedSearchCV (veri setini büyütmeden):** Sitedeki Random Forest, KNN ve XGBoost'un ayarlarını `RandomizedSearchCV` ile arıyoruz. `GridSearchCV` bütün kombinasyonları tek tek denediği için geniş bir aralıkta çok uzun sürüyor; `RandomizedSearchCV` ise aralıktan rastgele belirli sayıda kombinasyon seçip deniyor. Böylece Random Forest'ta 8, XGBoost'ta 9 parametreyi aynı anda tarayabiliyoruz (Random Forest için 60, KNN için 40, XGBoost için 80 kombinasyon). Aramayı `web_arayuzu/model_ayari.py` ile bilgisayarımızda bir kez yapıyor, en iyi ayarları `en_iyi_ayarlar.json` dosyasına kaydediyoruz. Site arama yapmıyor, sadece bu dosyadaki ayarları okuyor; Render'ın zayıf işlemcisinde açılış süresi bu yüzden hiç uzamıyor.
+
+- Arama sadece eğitim setinde yapılıyor, her kombinasyon 5-fold cross-validation ile (2 kez farklı karıştırarak) puanlanıyor. Test seti en sona kadar hiç kullanılmıyor.
+- Onlarca kombinasyon denenince en yüksek CV puanı biraz da şansa bağlı çıkıyor. Bu yüzden aramanın en iyi 5 ayarını ve sitedeki eski ayarı, aramada hiç kullanılmamış yeni bir CV bölmesiyle (5-fold x 3) tekrar puanlıyoruz. Yeni ayar orada da eskisini geçerse kullanıyoruz, geçemezse eski ayar kalıyor.
+- Bu kontrol neden gerekli? Kontrol olmadan XGBoost'ta aramanın birincisi CV'de biraz daha iyi görünüyor ama testte %75,8'den %71,7'ye düşüyor. İkinci kontrolle seçilen ayar ise testte de daha iyi çıkıyor.
+
+| Model | CV önce | CV sonra | Test önce | Test sonra | Seçilen ayar |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| Random Forest | %76,6 | **%77,0** | %74,7 | **%75,8** | 500 ağaç, derinlik 12, yaprakta en az 3 telefon, `log2` özellik, entropy, dengeli sınıf ağırlığı |
+| KNN | %69,7 | **%73,3** | %69,1 | **%74,7** | k = 12, uzaklığa göre ağırlıklı oylama, Manhattan uzaklığı |
+| XGBoost | %75,4 | **%76,2** | %75,8 | **%76,3** | 800 ağaç, derinlik 3, öğrenme hızı 0,02, `subsample` 0,7 |
+| 🤝 Ortak karar | – | – | %73,2 | **%74,7** | (yukarıdaki üç model + ZANEDUSCV) |
+
+En büyük kazanç KNN'de: komşuların oyunu uzaklığa göre ağırlıklandırmak ve Manhattan uzaklığını kullanmak testte 5,6 puan kazandırıyor. Random Forest ve XGBoost zaten elle iyi ayarlandığı için kazanç 0,5 – 1 puan civarında. Test setinde 194 telefon olduğu için 1 telefon yaklaşık 0,5 puan ediyor, yani bu küçük farkları dikkatli yorumluyoruz. Yeni Random Forest ağaçları daha sığ olduğu için model dosyası da yarı yarıya küçülüyor (17,8 MB → 8,7 MB), bu da Render'ın 512 MB belleği için iyi. ZANEDUSCV'nin kendi ayar yöntemi olduğu için ona dokunmuyoruz. Denemelerde Extra Trees modeli testte %78,4 verdi, ileride onu da model seçiciye ekleyebiliriz.
 
 ### 📸 Ekran Görüntüleri
 

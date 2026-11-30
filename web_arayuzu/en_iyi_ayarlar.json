@@ -1,0 +1,62 @@
+{
+  "aciklama": "model_ayari.py ile bulunan ayarlar: RandomizedSearchCV (eğitim setinde 5-fold CV x 2), sonra en iyi 5 ayar ve eski ayar yeni bir 5-fold CV x 3 bölmesiyle tekrar puanlandı. cv_* = bu kontrol puanları, test_* = %20 test seti. Site sadece 'ayarlar' kısmını okuyor.",
+  "modeller": {
+    "Random Forest": {
+      "ayarlar": {
+        "n_estimators": 500,
+        "min_samples_split": 3,
+        "min_samples_leaf": 3,
+        "max_features": "log2",
+        "max_depth": 12,
+        "criterion": "entropy",
+        "class_weight": "balanced",
+        "bootstrap": true
+      },
+      "cv_once": 0.7663,
+      "cv_sonra": 0.7702,
+      "test_once": 0.7474,
+      "test_sonra": 0.7577,
+      "denenen_ayar": 60,
+      "aramanin_en_iyi_cv_puani": 0.7603,
+      "yeni_ayar_secildi": true
+    },
+    "KNN": {
+      "ayarlar": {
+        "weights": "distance",
+        "p": 1,
+        "n_neighbors": 12
+      },
+      "cv_once": 0.6967,
+      "cv_sonra": 0.7328,
+      "test_once": 0.6907,
+      "test_sonra": 0.7474,
+      "denenen_ayar": 40,
+      "aramanin_en_iyi_cv_puani": 0.732,
+      "yeni_ayar_secildi": true
+    },
+    "XGBoost": {
+      "ayarlar": {
+        "subsample": 0.7,
+        "reg_lambda": 0.5,
+        "reg_alpha": 0.01,
+        "n_estimators": 800,
+        "min_child_weight": 4,
+        "max_depth": 3,
+        "learning_rate": 0.02,
+        "gamma": 0.1,
+        "colsample_bytree": 0.9
+      },
+      "cv_once": 0.7539,
+      "cv_sonra": 0.762,
+      "test_once": 0.7577,
+      "test_sonra": 0.7629,
+      "denenen_ayar": 80,
+      "aramanin_en_iyi_cv_puani": 0.761,
+      "yeni_ayar_secildi": true
+    },
+    "Ortak karar": {
+      "test_once": 0.732,
+      "test_sonra": 0.7474
+    }
+  }
+}

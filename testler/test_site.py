@@ -50,3 +50,20 @@ def test_hata_galerisi_dolu(site):
     html = " ".join(str(m.value) for m in site.markdown)
     assert html.count("hata-kart") > 10
 
+
+
+def test_ayar_dosyasindaki_modeller_egitilebiliyor():
+    # en_iyi_ayarlar.json'daki (RandomizedSearchCV ile bulunan) ayarlarla üç model hatasız kurulup eğitilebilmeli
+    import json
+
+    import numpy as np
+    from sklearn.ensemble import RandomForestClassifier
+    from sklearn.neighbors import KNeighborsClassifier
+    from xgboost import XGBClassifier
+
+    ayarlar = json.loads((WEB / "en_iyi_ayarlar.json").read_text(encoding="utf-8"))["modeller"]
+    rng = np.random.default_rng(0)
+    X, y = rng.normal(size=(80, 10)), np.arange(80) % 4
+    for ad, sinif in [("Random Forest", RandomForestClassifier), ("KNN", KNeighborsClassifier),
+                      ("XGBoost", XGBClassifier)]:
+        assert sinif(**ayarlar[ad]["ayarlar"]).fit(X, y).predict(X).shape == (80,), ad

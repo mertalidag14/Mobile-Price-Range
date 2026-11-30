@@ -19,7 +19,7 @@ import pandas as pd
 import streamlit as st
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import confusion_matrix
-from sklearn.model_selection import GridSearchCV, train_test_split
+from sklearn.model_selection import train_test_split
 from sklearn.neighbors import KNeighborsClassifier, NearestNeighbors
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
@@ -486,11 +486,17 @@ def veri_yukle():
 # Kayıt bulunamazsa (ör. bilgisayarda ilk çalıştırma) model eğitilip kaydediliyor, yani site her durumda çalışır.
 # ------------------------------------------------------------
 MODEL_KLASORU = TABAN / "hazir_modeller"
-MODEL_SURUMU = "2"  # model ayarları değişince artırılır, eski kayıtlar kullanılmaz
+MODEL_SURUMU = "3"  # model ayarları değişince artırılır, eski kayıtlar kullanılmaz
+# Random Forest, KNN ve XGBoost'un en iyi ayarları bilgisayarda model_ayari.py ile RandomizedSearchCV yapılarak bulundu
+# ve en_iyi_ayarlar.json'a kaydedildi. Site arama yapmıyor, sadece bu ayarları okuyor: açılış süresi değişmiyor.
+AYAR_DOSYASI = TABAN / "en_iyi_ayarlar.json"
+AYARLAR = {ad: m["ayarlar"] for ad, m in json.loads(AYAR_DOSYASI.read_text(encoding="utf-8"))["modeller"].items()
+           if "ayarlar" in m}
 
 
 def _kayit_anahtari():
-    veri = (TABAN / "gercek_telefonlar.csv").read_bytes()
+    # Veri ya da ayar dosyası değişirse kayıtlı modeller kullanılmıyor, yeniden eğitiliyor
+    veri = (TABAN / "gercek_telefonlar.csv").read_bytes() + AYAR_DOSYASI.read_bytes()
     return MODEL_SURUMU + "_" + hashlib.md5(veri).hexdigest()[:8]
 
 
@@ -510,8 +516,9 @@ def diskten(ad, hesapla):
     return sonuc
 
 
-# Random Forest ayarı: 5-fold CV ile 12 ayar denendi (veri büyütülmeden). 500 ağaç ve en fazla 16 derinlik,
-# önceki 200 ağaç / 10 derinliğe göre CV'de %76,3 → %77,1, testte %73,7 → %74,7.
+def yeni_rf():
+    # Random Forest, RandomizedSearchCV ile bulunan ayarlarla (en_iyi_ayarlar.json)
+    return RandomForestClassifier(**AYARLAR["Random Forest"], random_state=42, n_jobs=-1)
 
 
 def egitim_bolmesi():
@@ -526,7 +533,7 @@ def rf_egitim_seti():
     # (önceden üç ayrı yerde üç kez eğitiliyordu)
     def egit():
         X_tr, _, y_tr, _ = egitim_bolmesi()
-        return RandomForestClassifier(n_estimators=500, max_depth=16, random_state=42, n_jobs=-1).fit(X_tr, y_tr)
+        return yeni_rf().fit(X_tr, y_tr)
     return diskten("rf_egitim", egit)
 
 
@@ -538,8 +545,7 @@ def model_egit():
     dogruluk = test_model.score(X_te, y_te)
     karisiklik = confusion_matrix(y_te, test_model.predict(X_te), labels=range(4))
     # Sitede kullanılan model tüm veriyle eğitiliyor
-    model = diskten("rf_tum", lambda: RandomForestClassifier(n_estimators=500, max_depth=16, random_state=42, n_jobs=-1)
-                    .fit(df[OZELLIKLER], df["segment"]))
+    model = diskten("rf_tum", lambda: yeni_rf().fit(df[OZELLIKLER], df["segment"]))
     return model, dogruluk, karisiklik
 
 
@@ -554,15 +560,12 @@ def _ek_modelleri_egit():
     df, _ = veri_yukle()
     X, y = df[OZELLIKLER], df["segment"]
     X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
-    knn_arama = GridSearchCV(Pipeline([("olcek", StandardScaler()), ("knn", KNeighborsClassifier())]),
-                             {"knn__n_neighbors": list(range(1, 30, 2))}, cv=5, scoring="accuracy").fit(X_tr, y_tr)
-    k = knn_arama.best_params_["knn__n_neighbors"]
-    knn = Pipeline([("olcek", StandardScaler()), ("knn", KNeighborsClassifier(n_neighbors=k))])
-    # XGBoost ayarı da CV ile seçildi: daha sığ ağaç, daha küçük öğrenme hızı (testte %74,7 → %75,8)
-    xgb_ayar = dict(n_estimators=500, max_depth=3, learning_rate=0.05, subsample=0.8, colsample_bytree=0.8,
-                    min_child_weight=2, random_state=42, n_jobs=1)
+    # KNN ve XGBoost da RandomizedSearchCV ile bulunan ayarlarla (en_iyi_ayarlar.json)
+    k = AYARLAR["KNN"]["n_neighbors"]
+    knn = Pipeline([("olcek", StandardScaler()), ("knn", KNeighborsClassifier(**AYARLAR["KNN"]))])
     sonuc = {}
-    for ad, yeni in [(f"KNN (k={k})", lambda: knn), ("XGBoost", lambda: XGBClassifier(**xgb_ayar)),
+    for ad, yeni in [(f"KNN (k={k})", lambda: knn),
+                     ("XGBoost", lambda: XGBClassifier(**AYARLAR["XGBoost"], random_state=42, n_jobs=1)),
                      ("ZANEDUSCV", lambda: ZANEDUSCVClassifier(random_state=0))]:
         # Sunucunun ilk açılışı hızlı olsun diye her model bir kez (eğitim setiyle) eğitiliyor;
         # test doğruluğu da sitede kullanılan bu modelin doğruluğu
@@ -1087,7 +1090,7 @@ RADAR_EKSENLERI = [("RAM", "ram_capacity"), ("Depolama", "internal_memory"), ("B
 def ekip_ve_sayilar_html():
     # Proje Hakkında: ekip kartları ve projenin rakamları
     ekip = [("MA", "Mert Ali Dağ", "Kodlama, modeller ve site",
-             "Ön işleme, 7 model + GridSearchCV, ZANEDUSCV algoritması, TeknoTahmin sitesi, Docker / Render"),
+             "Ön işleme, 7 model + GridSearchCV / RandomizedSearchCV, ZANEDUSCV algoritması, TeknoTahmin sitesi, Docker / Render"),
             ("GT", "Gürkan Tural", "Veri analizi",
              "Veri temizleme, v1 ve v2 keşifsel veri analizi (EDA), özelliklerin fiyata etkisi"),
             ("ET", "Efe Erdem", "Araştırma ve raporlama",
@@ -1096,7 +1099,7 @@ def ekip_ve_sayilar_html():
                       f'<div class="ekip-rol">{rol}</div><div class="ekip-is">{isler}</div></div></div>'
                       for bas, ad, rol, isler in ekip)
     sayilar = [(f"{len(df)}", "gerçek telefon"), (f"{df['marka'].nunique()}", "marka"), ("7", "karşılaştırılan model"),
-               (f"%{DOGRULUK * 100:.0f}", "sitedeki test doğruluğu"), ("20", "otomatik test"), ("~25 sn", "sitenin açılışı")]
+               (f"%{DOGRULUK * 100:.0f}", "sitedeki test doğruluğu"), ("21", "otomatik test"), ("~25 sn", "sitenin açılışı")]
     kutular = "".join(f'<div class="sayi-kutu"><b>{deger}</b><span>{ad}</span></div>' for deger, ad in sayilar)
     return (f'<div class="ekip-kartlar">{kartlar}</div>'
             '<a class="github-dugme" href="https://github.com/mertalidag14/Mobile-Price-Range" target="_blank">'
@@ -2399,7 +2402,9 @@ hangi **fiyat segmentinde** olduğunu makine öğrenmesiyle tahmin etmek.
 
 #### 🔬 Yöntem
 - **KNN** için StandardScaler / MinMaxScaler ölçeklendirmesi karşılaştırıldı.
-- Tüm modellerde en iyi parametreler **GridSearchCV** ile aranıp **5-fold cross-validation** ile doğrulandı.
+- Analizdeki modellerde en iyi parametreler **GridSearchCV** ile aranıp **5-fold cross-validation** ile doğrulandı.
+- Sitedeki Random Forest, KNN ve XGBoost'un ayarları **RandomizedSearchCV** ile daha geniş bir aralıkta arandı
+  (sadece eğitim setinde, 5-fold CV). En iyi ayarlar dosyaya kaydedildi, site arama yapmadan onları kullanıyor.
 - Değerlendirme: Accuracy, Precision, Recall, F1-Score, Confusion Matrix, öğrenme eğrisi, özellik önemi,
   hata analizi.
 """)
@@ -2440,7 +2445,7 @@ hangi **fiyat segmentinde** olduğunu makine öğrenmesiyle tahmin etmek.
 
 #### 🛠️ Kullanılan yazılımlar ve teknolojiler
 - **Python** · **Pandas, NumPy** (veri işleme) · **Matplotlib, Seaborn** (grafikler)
-- **Scikit-learn** (KNN, Random Forest, SVM, GridSearchCV) · **XGBoost, LightGBM, CatBoost** · **ZANEDUSCV** (Mert Ali Dağ)
+- **Scikit-learn** (KNN, Random Forest, SVM, GridSearchCV, RandomizedSearchCV) · **XGBoost, LightGBM, CatBoost** · **ZANEDUSCV** (Mert Ali Dağ)
 - **Jupyter Notebook, VS Code** (geliştirme ortamı)
 - **Streamlit, HTML/CSS, SVG** (bu web sitesi) · **Docker** + **Render** (yayınlama)
 - **Git & GitHub** (sürüm kontrolü, kanban tablosu)
