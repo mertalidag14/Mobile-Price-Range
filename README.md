@@ -394,7 +394,7 @@ Sentetik veriden sonra modeli **980 gerçek telefonun** gerçek satış fiyatlar
 | **XGBoost** | **0.7629** | **0.7596** | **0.7629** | **0.7580** | 0.6784 |
 | LightGBM | 0.7371 | 0.7330 | 0.7371 | 0.7284 | 0.6794 |
 | CatBoost | 0.7371 | 0.7331 | 0.7371 | 0.7307 | 0.7113 |
-| **ZANEDUSCV** (Mert Ali Dağ'ın algoritması) | 0.7371 | 0.7355 | 0.7371 | 0.7305 | 0.7000 |
+| **ZANEDUSCV** (Mert Ali Dağ'ın algoritması) | 0.7423 | 0.7382 | 0.7423 | 0.7382 | 0.7113 |
 | SVM (C=1, gamma=0.1, StandardScaler) | 0.7113 | 0.7074 | 0.7113 | 0.7074 | **0.7175** |
 
 **💡 Neler görüyoruz?**
@@ -402,7 +402,7 @@ Sentetik veriden sonra modeli **980 gerçek telefonun** gerçek satış fiyatlar
 - Sentetik veride fiyatı neredeyse tek başına RAM belirliyor. Gerçek veride ise **işlemci hızı, depolama, RAM, hızlı şarj gücü ve ekran çözünürlüğü** birlikte önemli.
 - SVM'i de ekliyoruz. Test setinde %71 alıyor ama 5-fold CV'de **%71,75** ile Random Forest'ı (%71,13) az farkla geçiyor. Yani tek bir test bölmesine bakınca bir model, CV'ye bakınca başka bir model önde görünebiliyor. Bu yüzden ikisine birden bakıyoruz.
 - CatBoost'u da ekliyoruz. Testte LightGBM ile aynı (%73,7), CV'de ise Random Forest ile aynı (%71,13) sonucu veriyor. CatBoost bilgisayarımızdaki Python 3.15'e henüz kurulamadığı için analizi Python 3.12 ortamında çalıştırıyoruz (kod, CatBoost kurulu değilse onu atlayıp devam ediyor).
-- **Mert Ali Dağ'ın geliştirdiği ZANEDUSCV algoritmasını da yarıştırıyoruz.** Testte %73,7 ile LightGBM ve CatBoost'la aynı yerde, 5-fold CV'de %70,0 ile XGBoost ve LightGBM'i (%67,8 – %67,9) geçiyor, Random Forest ve CatBoost'un (%71,1) biraz arkasında kalıyor. Sıfırdan, sadece NumPy ile yazılmış bir algoritmanın hazır kütüphanelerle bu kadar yakın sonuç vermesi güzel bir sonuç. Kodu ve nasıl çalıştığı [ZANEDUSCV deposunda](https://github.com/mertalidag14/ZANEDUSCV) anlatılıyor.
+- **Mert Ali Dağ'ın geliştirdiği ZANEDUSCV algoritmasını da yarıştırıyoruz.** Testte %74,2 ile LightGBM ve CatBoost'u (%73,7) geçiyor, 5-fold CV'de %71,1 ile Random Forest ve CatBoost'la aynı yerde, XGBoost ve LightGBM'in (%67,8 – %67,9) önünde. Projede ZANEDUSCV'nin 0.3.0 sürümü kullanılıyor: bu sürüm çok sınıflı problemde her turda sınıf başına ayrı ağaç yerine tek ağaç kuruyor (önceki sürümde test %73,7, CV %70,0). Sıfırdan, sadece NumPy ile yazılmış bir algoritmanın hazır kütüphanelerle bu kadar yakın sonuç vermesi güzel bir sonuç. Kodu ve nasıl çalıştığı [ZANEDUSCV deposunda](https://github.com/mertalidag14/ZANEDUSCV) anlatılıyor.
 - ZANEDUSCV'nin algoritma dosyalarını (`zaneduscv/` klasörü) doğrudan bu projenin içine, hem `v2_gercek_telefon_analizi/` hem de `web_arayuzu/` klasörüne koyuyoruz. Böylece ayrıca bir şey kurmadan analiz de site de çalışıyor. Algoritma sklearn ile uyumlu olduğu için `cross_val_score` ve `GridSearchCV` ile de kullanılabiliyor.
 - Bu sefer ölçeklendirme KNN'e yardım ediyor (F1: 0.62 → 0.66), çünkü gerçek veride tek bir özellik baskın değil.
 - Hatalar yine çoğunlukla yan yana segmentlerde (ör. Düşük ↔ Orta).
@@ -450,7 +450,7 @@ Random Forest'ın en önemli bulduğu 5 özellik: **işlemci hızı, depolama, h
 
 ![Model karşılaştırma grafiği](v2_gercek_telefon_analizi/grafikler_gercek/model_karsilastirma.png)
 
-ZANEDUSCV'nin en önemli bulduğu özellikler işlemci hızı, RAM, hafıza kartı desteği, 5G ve ön kamera. Random Forest ile büyük ölçüde aynı özelliklere bakıyor.
+ZANEDUSCV'nin en önemli bulduğu özellikler işlemci hızı, ön kamera, RAM, depolama ve hızlı şarj gücü. Random Forest ile büyük ölçüde aynı özelliklere bakıyor.
 
 ![ZANEDUSCV özellik önemi](v2_gercek_telefon_analizi/grafikler_gercek/zaneduscv_ozellik_onemi.png)
 
@@ -464,7 +464,7 @@ Tek bir modele güvenmek yerine birkaç modelin olasılıklarının ortalamasın
 | :--- | :---: | :---: |
 | En iyi tek model (test) – XGBoost | **%76,29** | %67,84 |
 | En iyi tek model (CV) – SVM | %71,13 | %71,75 |
-| **Ensemble (RF + SVM + ZANEDUSCV)** | %73,20 | **%71,96** |
+| **Ensemble (RF + SVM + ZANEDUSCV)** | %73,20 | **%72,16** |
 
 Ensemble, CV'de bütün tek modelleri geçen tek model. Yani tek bir test bölmesinde en iyi değil ama farklı bölmelerde en kararlı sonucu veriyor. Sitedeki **🤝 Ortak karar** seçeneği de aynı mantıkla sitedeki dört modeli oylatıyor.
 
@@ -491,7 +491,7 @@ Sitede her tahminin yanında "Random Forest güveni: %98" gibi bir yüzde çık�
 | Model | Ortalama güven | Gerçek doğruluk | ECE |
 | :--- | :---: | :---: | :---: |
 | **Random Forest** | %73,9 | %75,8 | **0,033** |
-| ZANEDUSCV | %79,6 | %73,7 | 0,055 |
+| ZANEDUSCV | %78,5 | %74,2 | 0,049 |
 | XGBoost | %85,3 | %76,3 | 0,120 |
 | KNN | %82,6 | %70,6 | 0,120 |
 
@@ -572,6 +572,7 @@ Hataların neredeyse hepsi yan yana segmentler arasında. Model "Düşük" bir t
 - Hızlı açılış (önceden eğitilmiş modeller), telefonda düzgün görünüm, benzer 3 telefon, görsel paylaşma, Türkçe uyarılar ve CV ile model ayarı
 - Sitedeki Random Forest, KNN ve XGBoost'un `RandomizedSearchCV` ile ayarlanması (KNN testte %69'dan %75'e çıkıyor)
 - 21 otomatik test ve GitHub Actions ile her yüklemede testlerin çalışması
+- ZANEDUSCV'nin 0.3.0 sürümüne geçilmesi (çok sınıfta her turda tek ağaç): analizde testte %73,7'den %74,2'ye, CV'de %70,0'dan %71,1'e çıkıyor, fiyat tahmini aynı kalıyor
 
 ### 🔭 Sonraki adımlar
 - Daha fazla ve daha güncel telefon verisi toplayarak modeli büyütmek (öğrenme eğrisi daha fazla veriyle başarının artacağını gösteriyor).

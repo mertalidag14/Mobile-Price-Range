@@ -486,7 +486,7 @@ def veri_yukle():
 # Kayıt bulunamazsa (ör. bilgisayarda ilk çalıştırma) model eğitilip kaydediliyor, yani site her durumda çalışır.
 # ------------------------------------------------------------
 MODEL_KLASORU = TABAN / "hazir_modeller"
-MODEL_SURUMU = "3"  # model ayarları değişince artırılır, eski kayıtlar kullanılmaz
+MODEL_SURUMU = "4"  # model ayarları ya da ZANEDUSCV sürümü değişince artırılır, eski kayıtlar kullanılmaz
 # Random Forest, KNN ve XGBoost'un en iyi ayarları bilgisayarda model_ayari.py ile RandomizedSearchCV yapılarak bulundu
 # ve en_iyi_ayarlar.json'a kaydedildi. Site arama yapmıyor, sadece bu ayarları okuyor: açılış süresi değişmiyor.
 AYAR_DOSYASI = TABAN / "en_iyi_ayarlar.json"
@@ -2426,13 +2426,13 @@ hangi **fiyat segmentinde** olduğunu makine öğrenmesiyle tahmin etmek.
 | **XGBoost** | **%76.3** | **0.758** | %67.8 |
 | LightGBM | %73.7 | 0.728 | %67.9 |
 | CatBoost | %73.7 | 0.731 | %71.1 |
-| **ZANEDUSCV** (Mert Ali Dağ'ın algoritması) | %73.7 | 0.731 | %70.0 |
+| **ZANEDUSCV** (Mert Ali Dağ'ın algoritması) | %74.2 | 0.738 | %71.1 |
 | SVM | %71.1 | 0.707 | **%71.8** |
 
 - **ZANEDUSCV:** Mert Ali Dağ'ın sıfırdan yazdığı, sadece NumPy kullanan bir gradient boosting algoritması. Ağaçları eğik bölmelerle
   kuruyor, yapraklarda sabit sayı yerine küçük bir doğrusal model kullanıyor. Kodu:
   [github.com/mertalidag14/ZANEDUSCV](https://github.com/mertalidag14/ZANEDUSCV). Sitedeki model seçiciden de deneyebilirsin.
-- **Ensemble (oylama):** Random Forest + SVM + ZANEDUSCV'nin olasılıklarının ortalaması 5-fold CV'de **%72.0** ile
+- **Ensemble (oylama):** Random Forest + SVM + ZANEDUSCV'nin olasılıklarının ortalaması 5-fold CV'de **%72.2** ile
   bütün tek modelleri geçiyor. Sitedeki **🤝 Ortak karar** seçeneği de sitedeki dört modeli aynı şekilde oylatıyor.
 - **Fiyat tahmini (regresyon):** Segmentin yanında fiyatın kendisi de tahmin ediliyor. En iyi sonucu ZANEDUSCV veriyor
   (ortalama yaklaşık **%17** hata). Tahmin kartındaki "Donanımına göre tahmini fiyat" buradan geliyor.
