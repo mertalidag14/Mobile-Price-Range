@@ -1,0 +1,10 @@
+﻿Senaryo,Girdi,Beklenen,Gerçekleşen,Sonuç,Süre (sn)
+S1,Ana sayfa adresi,"4 ana sekme, 0 hata kutusu","4 ana sekme, 0 hata kutusu",Geçti,6.5
+S2,“Apple iPhone 13” hızlı deneme düğmesi,Segment: Çok yüksek,Segment: Çok yüksek fiyat,Geçti,5.0
+S3,Ad: “Nokta X9000” (veri setinde yok),"Türkçe uyarı, tahmin kartı yok","Uyarı çıktı, 0 tahmin kartı",Geçti,4.7
+S4,Ad: “iPhone”,42 telefon (veri setinden sayıldı),42 telefon,Geçti,4.2
+S5,"Paylaşma linki (Galaxy S23, XGBoost), ardından KNN seçimi","Önce XGBoost, sonra KNN güveni","“XGBoost güveni: %99”, sonra “KNN (k=12) güveni: %88”",Geçti,5.2
+S6,Bütçe: 1.889 TL ve 1.890 TL,1.889: uyarı; 1.890: en az 1 telefon,1.889: uyarı; 1.890: 1 telefon,Geçti,7.6
+S7,"Oyunu başlat, “Orta” cevabı, sonraki telefon","Cevap önce gizli, sonra açık; Tur 2/10","Cevap önce gizli, sonra açık; Tur 2/10",Geçti,7.3
+S8,"Linkte <script> etiketi, ram=-5, depo=abc","Betik çalışmaz, 0 hata kutusu","Betik çalışmadı, 0 hata kutusu",Geçti,3.2
+S9,390 × 844 piksel ekran,Yatay taşma 0 piksel,Yatay taşma 0 piksel,Geçti,3.9
