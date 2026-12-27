@@ -1099,7 +1099,7 @@ def ekip_ve_sayilar_html():
                       f'<div class="ekip-rol">{rol}</div><div class="ekip-is">{isler}</div></div></div>'
                       for bas, ad, rol, isler in ekip)
     sayilar = [(f"{len(df)}", "gerçek telefon"), (f"{df['marka'].nunique()}", "marka"), ("7", "karşılaştırılan model"),
-               (f"%{DOGRULUK * 100:.0f}", "sitedeki test doğruluğu"), ("21", "otomatik test"), ("~25 sn", "sitenin açılışı")]
+               (f"%{DOGRULUK * 100:.0f}", "sitedeki test doğruluğu"), ("41", "otomatik test"), ("~25 sn", "sitenin açılışı")]
     kutular = "".join(f'<div class="sayi-kutu"><b>{deger}</b><span>{ad}</span></div>' for deger, ad in sayilar)
     return (f'<div class="ekip-kartlar">{kartlar}</div>'
             '<a class="github-dugme" href="https://github.com/mertalidag14/Mobile-Price-Range" target="_blank">'
