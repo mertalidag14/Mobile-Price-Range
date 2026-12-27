@@ -855,7 +855,7 @@ def tahmin_gorseli(baslik, algo, olas, sinif, tahmini_fiyat, gercek_fiyat, benze
     renk = SEGMENTLER[sinif][2]
     d.rounded_rectangle([60, 60, W - 60, W - 60], 48, outline=renk, width=4, fill=(22, 20, 48))
     d.text((110, 110), "TeknoTahmin", font=font(44, True), fill="#c4b5fd")
-    d.text((110, 170), "teknotahmin-0iji.onrender.com", font=font(26, True), fill="#a5a3c4")
+    d.text((110, 170), "teknotahmin.streamlit.app", font=font(26, True), fill="#a5a3c4")
     # Telefon adı (uzunsa iki satıra böl)
     kelime, satirlar, satir = baslik.split(), [], ""
     for k in kelime:
@@ -930,7 +930,7 @@ def pdf_bitir(pdf, yazi):
     yazi("Not: Fiyatlar Smartprix (Hindistan) verisindeki Hindistan Rupisi fiyatlarıdır ve sitede "
          f"1 ₹ ≈ {KUR} TL kuruyla TL'ye çevriliyor. Tahminler yalnızca donanım özelliklerine dayanır, "
          "marka değeri modele dahil değildir.", 8, renk=PDF_GRI, bosluk=5)
-    yazi("teknotahmin-0iji.onrender.com · github.com/mertalidag14/Mobile-Price-Range", 8, renk=PDF_GRI, bosluk=5)
+    yazi("teknotahmin.streamlit.app · github.com/mertalidag14/Mobile-Price-Range", 8, renk=PDF_GRI, bosluk=5)
     return bytes(pdf.output())
 
 
@@ -1661,7 +1661,7 @@ with sekme_tahmin:
                                mime="application/pdf", on_click="ignore", use_container_width=True)
             if secili:
                 with p2.popover("🔗 Paylaş", use_container_width=True):
-                    taban_url = (st.context.url or "https://teknotahmin-0iji.onrender.com/").split("?")[0]
+                    taban_url = (st.context.url or "https://teknotahmin.streamlit.app/").split("?")[0]
                     link = (f"{taban_url}?tel={quote(secili)}&ram={ram:g}&depo={hafiza:g}&model={quote(algo)}")
                     st.caption("Bu linki açan kişi aynı telefonu ve aynı tahmini görür:")
                     st.code(link, language=None, wrap_lines=True)
@@ -2447,7 +2447,7 @@ hangi **fiyat segmentinde** olduğunu makine öğrenmesiyle tahmin etmek.
 - **Python** · **Pandas, NumPy** (veri işleme) · **Matplotlib, Seaborn** (grafikler)
 - **Scikit-learn** (KNN, Random Forest, SVM, GridSearchCV, RandomizedSearchCV) · **XGBoost, LightGBM, CatBoost** · **ZANEDUSCV** (Mert Ali Dağ)
 - **Jupyter Notebook, VS Code** (geliştirme ortamı)
-- **Streamlit, HTML/CSS, SVG** (bu web sitesi) · **Docker** + **Render** (yayınlama)
+- **Streamlit, HTML/CSS, SVG** (bu web sitesi) · **Streamlit Community Cloud** (yayınlama)
 - **Git & GitHub** (sürüm kontrolü, kanban tablosu)
 
 #### 👥 Ekip
