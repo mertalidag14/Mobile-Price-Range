@@ -4,7 +4,7 @@
 
 Bu projede bir telefonun donanım özelliklerine (RAM, depolama, batarya, işlemci, ekran, kamera gibi) bakarak hangi fiyat grubunda olduğunu tahmin etmeye çalışıyoruz. Bunun için makine öğrenmesi modelleri kuruyor, birbirleriyle karşılaştırıyor ve en iyi çalışanı **TeknoTahmin** adında bir web sitesine koyuyoruz.
 
-🌐 Site: `web_arayuzu` klasöründe, çalıştırmak için [Kurulum ve Çalıştırma](#️-kurulum-ve-çalıştırma) bölümündeki 4. adıma bakın.
+🌐 Site: **https://teknotahmin.streamlit.app**
 
 🔗 **Bağlantılı proje: [ZANEDUSCV](https://github.com/mertalidag14/ZANEDUSCV).** Karşılaştırdığımız modellerden biri, **Mert Ali Dağ**'ın geliştirdiği ZANEDUSCV algoritması. ZANEDUSCV, sadece NumPy ile sıfırdan yazılmış, eğik bölmeli ve lineer yapraklı bir gradient boosting algoritması. Bu projede onu hem analizde diğer modellerle yarıştırıyoruz hem de sitedeki model seçiciye ekliyoruz.
 
@@ -568,7 +568,7 @@ Hataların neredeyse hepsi yan yana segmentler arasında. 47 hatanın sadece 3'�
 - Aynı analizin 980 gerçek telefonla tekrarlanması (v2)
 - Gerçek veride ters girilmiş 39 ekran çözünürlüğünün düzeltilmesi ve modellerin yeniden eğitilmesi
 - v2'ye kalibrasyon analizi, ensemble (oylama), TL fiyat tahmini (regresyon), Mert Ali Dağ'ın algoritması ZANEDUSCV, SVM, CatBoost, hiperparametre grafiği, marka bilgisi denemesi ve SHAP ile açıklanabilirlik
-- **TeknoTahmin** web sitesi (Streamlit + Docker, Render'da yayında)
+- **TeknoTahmin** web sitesi (Streamlit, Streamlit Community Cloud'da yayında)
 - Sitenin hızlandırılması ve UptimeRobot ile sürekli açık tutulması
 - Sitede her tahmin için SHAP grafiği, "Hocayı Yen" oyunu ve Hata Galerisi
 - Hızlı açılış (önceden eğitilmiş modeller), telefonda düzgün görünüm, benzer 3 telefon, görsel paylaşma, Türkçe uyarılar ve CV ile model ayarı
@@ -585,7 +585,7 @@ Hataların neredeyse hepsi yan yana segmentler arasında. 47 hatanın sadece 3'�
 
 ## 🌐 Web Sitesi: TeknoTahmin
 
-Gerçek telefon verisiyle eğittiğimiz modeli **TeknoTahmin** adında bir Streamlit sitesine çeviriyoruz. Sitenin üst menüsü sade olsun diye 4 ana sekme var: **🔮 Fiyat Tahmini**, **🛒 Telefon Bul**, **🎮 Hocayı Yen** ve **📊 Proje**. Telefon Bul'un içinde Telefon Kataloğu, Karşılaştır, Bütçeme Göre, Telefon Önerici ve Markalar; Proje'nin içinde Proje Hakkında ve Hata Galerisi alt sekmeleri var. Önceden 9 sekme yan yana duruyordu ve üst kısım çok karışık görünüyordu, bu yüzden gruplandırıyoruz. Üstteki marka şeridi de 12 yerine en çok telefonu olan 7 markayı tek satırda gösteriyor. Bölümler şunlar:
+Gerçek telefon verisiyle eğittiğimiz modeli **TeknoTahmin** adında bir Streamlit sitesine çeviriyoruz (canlı: **https://teknotahmin.streamlit.app**). Sitenin üst menüsü sade olsun diye 4 ana sekme var: **🔮 Fiyat Tahmini**, **🛒 Telefon Bul**, **🎮 Hocayı Yen** ve **📊 Proje**. Telefon Bul'un içinde Telefon Kataloğu, Karşılaştır, Bütçeme Göre, Telefon Önerici ve Markalar; Proje'nin içinde Proje Hakkında ve Hata Galerisi alt sekmeleri var. Önceden 9 sekme yan yana duruyordu ve üst kısım çok karışık görünüyordu, bu yüzden gruplandırıyoruz. Üstteki marka şeridi de 12 yerine en çok telefonu olan 7 markayı tek satırda gösteriyor. Bölümler şunlar:
 
 - **🔮 Fiyat Tahmini:** Telefonun adını yazıp (ör. "iPhone") modeli seçiyorsunuz, sabit özellikleri kendiliğinden geliyor. RAM ve depolamayı seçince fiyat segmenti, modelin ne kadar emin olduğu, segmentin gerçek fiyat aralığı ve o varyantın gerçek fiyatı çıkıyor. Telefonun adını hatırlamıyorsanız RAM, depolama, batarya, kamera, ekran, işlemci, şarj ve 5G'yi listeden seçebiliyorsunuz. Yazdığınız isme ve seçtiğiniz özelliklere uyan gerçek telefonlar sağda kartlar hâlinde hemen listeleniyor (ör. "iPhone" yazıp 4 GB RAM seçince sadece 4 GB RAM'li iPhone'lar çıkıyor). "Hızlı dene" butonlarıyla tek tıkla örnek bir telefon da deneyebiliyorsunuz.
 - **🛒 Telefon Kataloğu:** 970 gerçek telefon, gerçek fiyatları ve marka logolarıyla mağaza kartları hâlinde listeleniyor. Marka, segment, fiyat aralığı ve 5G filtreleri, sıralama, arama ve "modelin yanıldıkları" filtresi var. Kartlardaki "Karşılaştır" butonuyla iki telefonu seçip karşılaştırmaya geçebiliyorsunuz.
@@ -709,7 +709,7 @@ python -m pip install -r requirements.txt
 streamlit run app.py
 ```
 
-**Yayınlama:** Site [Render](https://render.com) üzerinde ücretsiz planda Docker ile çalışıyor (Root Directory: `web_arayuzu`).
+**Yayınlama:** Site 27 Aralık 2026'dan beri [Streamlit Community Cloud](https://streamlit.io/cloud) üzerinde yayında (ana dosya: `web_arayuzu/app.py`, Python 3.13). Daha önce [Render](https://render.com) üzerinde ücretsiz planda Docker ile çalışıyordu (Root Directory: `web_arayuzu`); aylık ücretsiz süre dolduğu için taşındı.
 
 ---
 
