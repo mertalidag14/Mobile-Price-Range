@@ -4,7 +4,7 @@
 
 Bu projede bir telefonun donanım özelliklerine (RAM, depolama, batarya, işlemci, ekran, kamera gibi) bakarak hangi fiyat grubunda olduğunu tahmin etmeye çalışıyoruz. Bunun için makine öğrenmesi modelleri kuruyor, birbirleriyle karşılaştırıyor ve en iyi çalışanı **TeknoTahmin** adında bir web sitesine koyuyoruz.
 
-🌐 Site: **https://teknotahmin-0iji.onrender.com**
+🌐 Site: `web_arayuzu` klasöründe, çalıştırmak için [Kurulum ve Çalıştırma](#️-kurulum-ve-çalıştırma) bölümündeki 4. adıma bakın.
 
 🔗 **Bağlantılı proje: [ZANEDUSCV](https://github.com/mertalidag14/ZANEDUSCV).** Karşılaştırdığımız modellerden biri, **Mert Ali Dağ**'ın geliştirdiği ZANEDUSCV algoritması. ZANEDUSCV, sadece NumPy ile sıfırdan yazılmış, eğik bölmeli ve lineer yapraklı bir gradient boosting algoritması. Bu projede onu hem analizde diğer modellerle yarıştırıyoruz hem de sitedeki model seçiciye ekliyoruz.
 
@@ -585,7 +585,7 @@ Hataların neredeyse hepsi yan yana segmentler arasında. 47 hatanın sadece 3'�
 
 ## 🌐 Web Sitesi: TeknoTahmin
 
-Gerçek telefon verisiyle eğittiğimiz modeli **TeknoTahmin** adında bir Streamlit sitesine çeviriyoruz (canlı: **https://teknotahmin-0iji.onrender.com**). Sitenin üst menüsü sade olsun diye 4 ana sekme var: **🔮 Fiyat Tahmini**, **🛒 Telefon Bul**, **🎮 Hocayı Yen** ve **📊 Proje**. Telefon Bul'un içinde Telefon Kataloğu, Karşılaştır, Bütçeme Göre, Telefon Önerici ve Markalar; Proje'nin içinde Proje Hakkında ve Hata Galerisi alt sekmeleri var. Önceden 9 sekme yan yana duruyordu ve üst kısım çok karışık görünüyordu, bu yüzden gruplandırıyoruz. Üstteki marka şeridi de 12 yerine en çok telefonu olan 7 markayı tek satırda gösteriyor. Bölümler şunlar:
+Gerçek telefon verisiyle eğittiğimiz modeli **TeknoTahmin** adında bir Streamlit sitesine çeviriyoruz. Sitenin üst menüsü sade olsun diye 4 ana sekme var: **🔮 Fiyat Tahmini**, **🛒 Telefon Bul**, **🎮 Hocayı Yen** ve **📊 Proje**. Telefon Bul'un içinde Telefon Kataloğu, Karşılaştır, Bütçeme Göre, Telefon Önerici ve Markalar; Proje'nin içinde Proje Hakkında ve Hata Galerisi alt sekmeleri var. Önceden 9 sekme yan yana duruyordu ve üst kısım çok karışık görünüyordu, bu yüzden gruplandırıyoruz. Üstteki marka şeridi de 12 yerine en çok telefonu olan 7 markayı tek satırda gösteriyor. Bölümler şunlar:
 
 - **🔮 Fiyat Tahmini:** Telefonun adını yazıp (ör. "iPhone") modeli seçiyorsunuz, sabit özellikleri kendiliğinden geliyor. RAM ve depolamayı seçince fiyat segmenti, modelin ne kadar emin olduğu, segmentin gerçek fiyat aralığı ve o varyantın gerçek fiyatı çıkıyor. Telefonun adını hatırlamıyorsanız RAM, depolama, batarya, kamera, ekran, işlemci, şarj ve 5G'yi listeden seçebiliyorsunuz. Yazdığınız isme ve seçtiğiniz özelliklere uyan gerçek telefonlar sağda kartlar hâlinde hemen listeleniyor (ör. "iPhone" yazıp 4 GB RAM seçince sadece 4 GB RAM'li iPhone'lar çıkıyor). "Hızlı dene" butonlarıyla tek tıkla örnek bir telefon da deneyebiliyorsunuz.
 - **🛒 Telefon Kataloğu:** 970 gerçek telefon, gerçek fiyatları ve marka logolarıyla mağaza kartları hâlinde listeleniyor. Marka, segment, fiyat aralığı ve 5G filtreleri, sıralama, arama ve "modelin yanıldıkları" filtresi var. Kartlardaki "Karşılaştır" butonuyla iki telefonu seçip karşılaştırmaya geçebiliyorsunuz.
