@@ -299,11 +299,13 @@ Mobile-Price-Range/
 | `test_aciklama.py` | SHAP hesabını: lineer bir modelde katkıların tam olarak ağırlık × fark çıkması, katkıların toplamının tahmindeki değişime eşit olması, etkisiz bir özelliğin katkısının 0, simetrik özelliklerin katkısının eşit olması |
 | `test_zaneduscv.py` | ZANEDUSCV'nin sınıflandırmada ve regresyonda öğrenebildiğini, olasılıkların toplamının 1 olduğunu, scikit-learn araçlarıyla (clone, cross_val_score) çalıştığını ve aynı tohumla aynı sonucu verdiğini |
 | `test_site.py` | Sitenin tarayıcı olmadan (Streamlit AppTest) hatasız açıldığını, bütün sekmelerin olduğunu, paylaşma linkiyle tahmin ve SHAP grafiğinin çıktığını, oyunda bir tur oynanabildiğini, hata galerisinin dolu olduğunu ve `en_iyi_ayarlar.json`'daki ayarlarla modellerin hatasız eğitilebildiğini |
+| `test_model.py` | Temizleme sonrası 970 telefon kaldığını, segment sınırlarının doğru çalıştığını (sınır değer analizi), ortak karar hesabını ve CSV'den model doğruluğuna kadar bütün zinciri |
+| `test_selenium.py` | Siteyi gerçek Chrome tarayıcısında açıp 9 kullanıcı senaryosunu: tahmin alma, hatalı ad, arama, paylaşma linki, bütçe sınırı, oyun, zararlı link ve telefon ekranı. Beklenen/gerçekleşen sonuçlar ve ekran görüntüleri `testler/sonuclar/` klasörüne yazılıyor |
 
 Bu testler depoya her kod yüklendiğinde **GitHub Actions** ile GitHub'ın sunucusunda kendiliğinden çalışıyor (`.github/workflows/testler.yml`). README'nin en üstündeki rozet yeşilse bütün testler geçmiş demek. Bilgisayarda çalıştırmak için:
 
 ```bash
-python -m pip install -r web_arayuzu/requirements.txt pytest
+python -m pip install -r web_arayuzu/requirements.txt pytest selenium
 pytest testler -v
 ```
 
@@ -548,7 +550,7 @@ Random Forest test setindeki 194 telefonun **47'sinde** yanılıyor. En sık kar
 | Orta | Yüksek | 6 |
 | Düşük | Orta | 5 |
 
-Hataların neredeyse hepsi yan yana segmentler arasında. Model "Düşük" bir telefona hiçbir zaman "Çok yüksek" demiyor. Yanılan telefonların çoğu, segment sınırına yakın fiyattaki telefonlar ya da marka değeri yüzünden donanımından pahalı satılan telefonlar.
+Hataların neredeyse hepsi yan yana segmentler arasında. 47 hatanın sadece 3'ü en az iki segment kayıyor. Bunların ikisi Poco F1'in iki varyantı: donanımı amiral gemisi seviyesinde ama ucuza satıldığı için gerçek segmenti "Düşük", modelin tahmini "Çok yüksek". Üçüncüsü Vivo V11i. Yanılan telefonların çoğu, segment sınırına yakın fiyattaki telefonlar ya da marka değeri yüzünden donanımından pahalı satılan telefonlar.
 
 ---
 
@@ -571,7 +573,7 @@ Hataların neredeyse hepsi yan yana segmentler arasında. Model "Düşük" bir t
 - Sitede her tahmin için SHAP grafiği, "Hocayı Yen" oyunu ve Hata Galerisi
 - Hızlı açılış (önceden eğitilmiş modeller), telefonda düzgün görünüm, benzer 3 telefon, görsel paylaşma, Türkçe uyarılar ve CV ile model ayarı
 - Sitedeki Random Forest, KNN ve XGBoost'un `RandomizedSearchCV` ile ayarlanması (KNN testte %69'dan %75'e çıkıyor)
-- 21 otomatik test ve GitHub Actions ile her yüklemede testlerin çalışması
+- 41 otomatik test (9'u Selenium ile gerçek tarayıcıda) ve GitHub Actions ile her yüklemede testlerin çalışması
 - ZANEDUSCV'nin 0.3.0 sürümüne geçilmesi (çok sınıfta her turda tek ağaç): analizde testte %73,7'den %74,2'ye, CV'de %70,0'dan %71,1'e çıkıyor, fiyat tahmini aynı kalıyor
 
 ### 🔭 Sonraki adımlar
@@ -622,7 +624,7 @@ Gerçek telefon verisiyle eğittiğimiz modeli **TeknoTahmin** adında bir Strea
 - **Ortak karar (ensemble):** Model seçicideki 🤝 Ortak karar seçeneği, dört modelin olasılıklarının ortalamasını alıp karar veriyor.
 - **TL fiyat tahmini:** Tahmin kartında segmentin yanında "Donanımına göre tahmini fiyat" da çıkıyor (ZANEDUSCV regresyon modeli, ortalama ±%18 hata). Telefonun gerçek fiyatı biliniyorsa, donanımına göre pahalı mı, makul mü, ucuz mu olduğu da yazıyor.
 - **Paylaşma linki:** Bir telefon modeli seçip tahmin aldıktan sonra "🔗 Paylaş" ile bir link çıkıyor. Bu linki açan kişi aynı telefonu, aynı RAM/depolamayı ve aynı modelin tahminini görüyor.
-- **👥 Ekip kartları ve rakamlarla proje:** Proje Hakkında sayfasında ekip üyeleri baş harfli kartlarla, rolleri ve yaptıklarıyla gösteriliyor. Model beyninin altında da projenin rakamları (970 telefon, 45 marka, 7 model, test doğruluğu, 21 test, açılış süresi) kutular hâlinde duruyor.
+- **👥 Ekip kartları ve rakamlarla proje:** Proje Hakkında sayfasında ekip üyeleri baş harfli kartlarla, rolleri ve yaptıklarıyla gösteriliyor. Model beyninin altında da projenin rakamları (970 telefon, 45 marka, 7 model, test doğruluğu, 41 test, açılış süresi) kutular hâlinde duruyor.
 - **🧠 Model beyni:** Proje Hakkında sayfasında, modelin kullandığı 10 özellik ortadaki "Fiyat segmenti" düğümüne bağlı baloncuklar olarak çiziliyor. Her baloncuğun büyüklüğü ve çizginin kalınlığı, Random Forest'ın o özelliğe ne kadar dayandığını (özellik önemi) gösteriyor; en büyüğü işlemci (%22,9). Baloncuklar hafifçe nabız gibi atıyor, çizgilerde özelliklerden karara akan sinyaller var. SVG ve CSS animasyonuyla yapılıyor, iki temada da çalışıyor, "Animasyonları kapat" seçilince duruyor.
 - **Canlı model grafikleri:** Proje Hakkında sekmesindeki özellik önemi ve karışıklık matrisi, sitedeki modelden anlık olarak hesaplanıyor.
 - **Telefona uyumlu tasarım:** Sayfa telefonda da düzgün görünüyor, tahmin çıkınca sayfa kendiliğinden sonuç kartına kayıyor. Telefonda kenar boşlukları azalıyor, büyük yazılar küçülüyor, hazır bütçe butonları tek satıra sığıyor. Ana sekmeler ve alt sekmeler telefonda yana kaymak yerine alt alta sığıyor, Markalar tablosu yana kaydırılabiliyor. Bütün sekmeleri iPhone 13 boyutunda tek tek kontrol ediyoruz.
@@ -755,6 +757,8 @@ Projeye Kaggle'daki **Mobile Price Classification** veri setiyle başlıyoruz (e
 
 - **v1 veri seti:** [Kaggle – Mobile Price Classification](https://www.kaggle.com/datasets/iabhishekofficial/mobile-price-classification)
 - **v2 veri seti:** [Kaggle – Real World Smartphone's Dataset](https://www.kaggle.com/datasets/abhijitdahatonde/real-world-smartphones-dataset) (Smartprix verisi), kullandığımız kopya: [Hugging Face](https://huggingface.co/datasets/jason1966/abhijitdahatonde_real-world-smartphones-dataset)
+- **Veri lisansları (Kaggle, 27 Aralık 2026):** v2 veri seti CC0 (kamu malı); v1 veri setinin lisansı Kaggle'da "Unknown" olarak görünüyor.
+- **Yapay zekâ kullanımı:** `testler/test_model.py`, `testler/test_selenium.py` ve `TeknoTahmin_Final_Colab.ipynb` Claude (Anthropic) yardımıyla yazıldı; sonuçlar kodun çalıştırılmasıyla elde edildi.
 - **Kütüphaneler:** [Scikit-learn](https://scikit-learn.org), [Pandas](https://pandas.pydata.org), [NumPy](https://numpy.org), [Matplotlib](https://matplotlib.org), [Seaborn](https://seaborn.pydata.org), [XGBoost](https://xgboost.readthedocs.io), [LightGBM](https://lightgbm.readthedocs.io), [CatBoost](https://catboost.ai), [ZANEDUSCV](https://github.com/mertalidag14/ZANEDUSCV) (Mert Ali Dağ), [Streamlit](https://streamlit.io), [SHAP](https://shap.readthedocs.io)
 - **Yayınlama:** [Docker](https://www.docker.com), [Render](https://render.com), [UptimeRobot](https://uptimerobot.com)
 - **Marka logoları:** [Simple Icons](https://simpleicons.org) (CC0)
