@@ -20,6 +20,6 @@ jobs:
           cache: pip
           cache-dependency-path: web_arayuzu/requirements.txt
       - name: Kütüphaneleri kur
-        run: pip install -r web_arayuzu/requirements.txt pytest
+        run: pip install -r web_arayuzu/requirements.txt pytest selenium
       - name: Testleri çalıştır
         run: pytest testler -v
